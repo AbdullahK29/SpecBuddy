@@ -1,0 +1,18 @@
+{
+  "image": {
+    "width": 512,
+    "height": 512
+  },
+  "screen": {
+    "left": 30.08,
+    "top": 31.05,
+    "width": 39.84,
+    "height": 25.59
+  },
+  "bulb": {
+    "left": 46.49,
+    "top": 5.41,
+    "width": 7.03,
+    "height": 7.03
+  }
+}

@@ -1,0 +1,14 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.5
+# The saved models in models/ were trained with scikit-learn 1.7.2.
+# With a different version, retrain them: python ml/train_fps_models.py and python ml/train_intent_model.py
+scikit-learn==1.7.2
+pandas>=2.0
+numpy>=1.26
+joblib>=1.3
+rapidfuzz>=3.0
+requests>=2.31
+beautifulsoup4>=4.12
+pytest>=8.0
+httpx>=0.27

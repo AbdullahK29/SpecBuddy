@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpecBuddy</title>
+  <meta name="description" content="SpecBuddy checks if your PC can run a game, estimates FPS and suggests upgrades.">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("specbuddy_theme"); } catch (error) { saved = null; }
+      var theme = saved === "light" || saved === "dark" ? saved
+        : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <meta name="color-scheme" content="light dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/styles.css?v=5">
+</head>
+<body>
+  <div class="app-window">
+    <aside id="sidebar" class="sidebar" aria-label="Your PC and recent checks">
+      <div class="sidebar-brand">
+        <div id="buddy" class="buddy" data-mood="idle" aria-hidden="true">
+          <div class="buddy-body">
+            <img class="buddy-image" src="/static/robot/robot_body.webp" alt="" width="28" height="28">
+            <span class="buddy-bulb"></span>
+            <span class="buddy-glow"></span>
+            <span class="buddy-screen">
+              <span class="buddy-gaze">
+                <span class="buddy-eye"></span>
+                <span class="buddy-eye"></span>
+              </span>
+            </span>
+          </div>
+        </div>
+        <div>
+          <div class="brand-name">SpecBuddy</div>
+          <div class="brand-tagline">Can your PC run it?</div>
+        </div>
+      </div>
+
+      <section class="sidebar-group" aria-labelledby="pc-heading">
+        <h2 id="pc-heading" class="group-heading">Your PC</h2>
+        <p id="pc-empty" class="group-empty">Tell SpecBuddy your CPU, GPU and RAM to get started</p>
+        <ul id="pc-parts" class="part-list" hidden>
+          <li class="part-row"><span class="part-tile part-tile-cpu" aria-hidden="true">CPU</span><span class="part-text"><span id="pc-cpu" class="part-name"></span><span id="pc-cpu-detail" class="part-detail"></span></span></li>
+          <li class="part-row"><span class="part-tile part-tile-gpu" aria-hidden="true">GPU</span><span class="part-text"><span id="pc-gpu" class="part-name"></span><span id="pc-gpu-detail" class="part-detail"></span></span></li>
+          <li class="part-row"><span class="part-tile part-tile-ram" aria-hidden="true">RAM</span><span class="part-text"><span id="pc-ram" class="part-name"></span><span id="pc-ram-detail" class="part-detail"></span></span></li>
+        </ul>
+        <p id="pc-note" class="group-note" hidden>Exact CPU model not given, so a typical score is used.</p>
+      </section>
+
+      <section class="sidebar-group" aria-labelledby="recent-heading">
+        <h2 id="recent-heading" class="group-heading">Recent checks</h2>
+        <p id="recent-empty" class="group-empty">Games you check show up here</p>
+        <ul id="recent" class="recent-list"></ul>
+      </section>
+
+      <nav class="sidebar-footer" aria-label="Conversation controls">
+        <button class="text-button" type="button" data-command="undo" title="Undo your last PC change">Undo</button>
+        <button class="text-button" type="button" data-command="restart" title="Clear your saved PC and start over">Restart</button>
+        <button class="text-button" type="button" data-command="help" title="See what you can ask">Help</button>
+        <button class="text-button" type="button" data-command="exit" title="End the chat, your PC stays saved">Exit</button>
+        <button id="theme-switch" class="theme-switch" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </nav>
+    </aside>
+    <div id="sidebar-scrim" class="sidebar-scrim" hidden></div>
+
+    <main class="chat-pane" aria-label="Chat with SpecBuddy">
+      <header class="toolbar">
+        <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Your PC</button>
+        <div class="toolbar-titles">
+          <h1 id="toolbar-title" class="toolbar-title">New chat</h1>
+          <span id="toolbar-subtitle" class="toolbar-subtitle"></span>
+        </div>
+        <div class="segmented" role="group" aria-label="View">
+          <button id="segment-chat" class="segment" type="button" aria-pressed="true">Chat</button>
+          <button id="segment-upgrades" class="segment" type="button" aria-pressed="false">Upgrades</button>
+        </div>
+        <span id="status" class="sr-only" role="status">Ready</span>
+      </header>
+
+      <div id="thread" class="thread">
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation"></div>
+        <div id="chips" class="chips" aria-label="Suggested replies"></div>
+      </div>
+
+      <form id="composer" class="composer" autocomplete="off">
+        <label for="input" class="sr-only">Message</label>
+        <input id="input" name="message" type="text" maxlength="500" placeholder="Ask about a game" required>
+        <span id="counter" class="counter" aria-hidden="true">0/500</span>
+        <button id="send" class="send-button" type="submit" aria-label="Send message">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+    </main>
+  </div>
+  <script src="/static/robot_buddy.js?v=5"></script>
+  <script src="/static/app.js?v=5"></script>
+</body>
+</html>
