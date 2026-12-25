@@ -56,8 +56,3 @@ python ml/train_intent_model.py
 - [Steam Dataset 2025](https://zenodo.org) (D. Fountain)
 - [OpenML fps_benchmark](https://www.openml.org) (dataset 44992)
 - CPU/GPU benchmark compilations by alanjo (Kaggle) and [PassMark](https://www.cpubenchmark.net)
-
-## 👥 Team
-Fazal Ud Deen Hashmi · Muhammad Shamyl · Abdullah Khan · Usman Nazir · Saim Chughtai
-
-Lab Instructor: Maham Shuja
